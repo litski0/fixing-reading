@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Fixing Reading</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Minimalist Top Bar -->
+    <header class="top-bar">
+      <nav class="mode-switcher" aria-label="Practice mode">
+        <button type="button" class="mode-btn active" data-mode="slider">Step-by-Step</button>
+        <button type="button" class="mode-btn" data-mode="drill">Quick Words</button>
+        <button type="button" class="mode-btn" data-mode="story">Story Time</button>
+      </nav>
+
+      <div class="top-bar-right">
+        <span id="session-progress" class="session-progress" aria-live="polite">1 / 15</span>
+        <button type="button" id="voice-cmd-btn" class="icon-btn" aria-label="Voice navigation (Hindi / English)" title="Voice commands (Hindi / English)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+        </button>
+        <button type="button" id="open-guide-btn" class="icon-btn" aria-label="Parent Guide and Hindi Audio Help" title="Parent Guide (Hindi / English)">
+          <span class="help-glyph" aria-hidden="true">?</span>
+        </button>
+        <button type="button" id="open-settings-btn" class="icon-btn" aria-label="Settings and Library" title="Settings &amp; Library">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Center Reading Stage -->
+    <main class="reading-stage" id="reading-stage">
+      <!-- Modes 1 & 2: Word View -->
+      <section id="word-view" class="word-view" aria-label="Word practice">
+        <div id="word-tap-area" class="word-tap-area" role="button" tabindex="0" aria-label="Tap to reveal or advance">
+          <div id="word-display" class="word-display" aria-live="polite"></div>
+        </div>
+        <div id="word-meta" class="word-meta" aria-live="polite"></div>
+      </section>
+
+      <!-- Mode 3: Decodable Story View -->
+      <section id="story-view" class="story-view hidden" aria-label="Decodable story">
+        <div class="story-toolbar">
+          <label for="story-select" class="sr-only">Choose story</label>
+          <select id="story-select" class="story-select"></select>
+          <span id="story-page-indicator" class="story-page-indicator">Page 1 of 5</span>
+        </div>
+
+        <div id="story-tap-area" class="story-tap-area" role="button" tabindex="0" aria-label="Tap to advance story word">
+          <div id="story-sentence" class="story-sentence" aria-live="polite"></div>
+          <div id="story-chunk-bar" class="story-chunk-bar hidden" aria-live="polite"></div>
+          <div id="story-payoff" class="story-payoff hidden" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- End-of-Session Report -->
+      <section id="report-view" class="report-view hidden" aria-label="Session report">
+        <h1 class="report-title">Session Complete</h1>
+        <div class="report-summary">
+          <div class="report-stat">
+            <span class="report-stat-value" id="report-accuracy">0%</span>
+            <span class="report-stat-label">Read Carefully</span>
+          </div>
+          <div class="report-stat">
+            <span class="report-stat-value" id="report-counts">0 / 0</span>
+            <span class="report-stat-label">Words</span>
+          </div>
+        </div>
+
+        <div class="report-section">
+          <h2 class="report-heading">By Word Group</h2>
+          <ul id="report-groups" class="report-list"></ul>
+        </div>
+
+        <div class="report-section">
+          <h2 class="report-heading">Words to Practice Next</h2>
+          <div id="report-missed" class="report-missed-list"></div>
+        </div>
+
+        <div class="report-actions">
+          <button type="button" id="report-drill-weak-btn" class="btn-secondary hidden">Practice Missed Words</button>
+          <button type="button" id="report-restart-btn" class="btn-primary">Start New Session</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Discreet Adult Control Bar (Mobile thumb-zone + Laptop shortcut hints) -->
+    <footer id="control-bar" class="control-bar">
+      <div id="feedback-pill" class="feedback-pill" aria-live="polite"></div>
+
+      <div class="control-buttons" id="drill-controls">
+        <button type="button" id="btn-reset" class="ctrl-btn" title="Hide word again (R)">
+          <span class="ctrl-label">Hide Again</span>
+          <kbd class="ctrl-key">R</kbd>
+        </button>
+        <button type="button" id="btn-highlight" class="ctrl-btn" title="Highlight word ending (H)">
+          <span class="ctrl-label">Hint End</span>
+          <kbd class="ctrl-key">H</kbd>
+        </button>
+        <button type="button" id="btn-missed" class="ctrl-btn ctrl-miss" title="Guessed or missed (2 or Down)">
+          <span class="ctrl-label">Guessed</span>
+          <kbd class="ctrl-key">2</kbd>
+        </button>
+        <button type="button" id="btn-correct" class="ctrl-btn ctrl-pass" title="Read correctly (1 or Up)">
+          <span class="ctrl-label">Read Well</span>
+          <kbd class="ctrl-key">1</kbd>
+        </button>
+        <button type="button" id="btn-advance" class="ctrl-btn ctrl-next" title="Reveal next sound / Next word (Space or Right)">
+          <span class="ctrl-label">Next</span>
+          <kbd class="ctrl-key">Space</kbd>
+        </button>
+      </div>
+
+      <div class="control-buttons hidden" id="story-controls">
+        <button type="button" id="btn-story-prev" class="ctrl-btn" title="Previous page">
+          <span class="ctrl-label">Prev Page</span>
+        </button>
+        <button type="button" id="btn-story-chunk" class="ctrl-btn" title="Break this word into sounds (C)">
+          <span class="ctrl-label">Break Word</span>
+          <kbd class="ctrl-key">C</kbd>
+        </button>
+        <button type="button" id="btn-story-missed" class="ctrl-btn ctrl-miss" title="Mark word as missed (2 or Down)">
+          <span class="ctrl-label">Missed</span>
+          <kbd class="ctrl-key">2</kbd>
+        </button>
+        <button type="button" id="btn-story-next" class="ctrl-btn ctrl-next" title="Next word or page (Space or Right)">
+          <span class="ctrl-label">Next</span>
+          <kbd class="ctrl-key">Space</kbd>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Parent Guide Modal (Hindi + English Audio Help) -->
+  <div id="guide-backdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+  <section id="guide-modal" class="guide-modal hidden" role="dialog" aria-modal="true" aria-label="Parent Guide">
+    <div class="drawer-header">
+      <h2 class="drawer-title">Parent Guide · मदद</h2>
+      <button type="button" id="close-guide-btn" class="icon-btn" aria-label="Close guide">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="guide-body">
+      <div class="guide-audio-bar">
+        <div class="segmented-group" role="group" aria-label="Guide language">
+          <button type="button" class="lang-btn active" data-lang="hi">हिंदी</button>
+          <button type="button" class="lang-btn" data-lang="en">English</button>
+        </div>
+        <button type="button" id="guide-speak-btn" class="btn-primary speak-pill">
+          <span aria-hidden="true">🔊</span> <span id="guide-speak-label">हिंदी में सुनें</span>
+        </button>
+      </div>
+      <div id="guide-audio-status" class="audio-status" aria-live="polite"></div>
+
+      <div id="guide-content-hi" class="guide-cards">
+        <div class="guide-card">
+          <h3>1. कैसे शुरू करें?</h3>
+          <p>फ़ोन या लैपटॉप पर <strong>Next</strong> दबाएँ (या शब्द पर टैप करें)। शब्द एक-एक आवाज़ में खुलेगा ताकि बच्चा पहला अक्षर देखकर अंदाज़ा न लगाए।</p>
+        </div>
+        <div class="guide-card">
+          <h3>2. सही या गलत चुनें</h3>
+          <p>सही पढ़ने पर <strong>Read Well</strong> दबाएँ। अगर बच्चा अंदाज़ा लगाए तो <strong>Guessed</strong> दबाएँ — वही शब्द 2–3 कार्ड बाद फिर आएगा।</p>
+        </div>
+        <div class="guide-card">
+          <h3>3. Story Time (कहानी मोड)</h3>
+          <p>आगे के शब्द छिपे रहते हैं। अगर बच्चा किसी शब्द पर अटके तो <strong>Break Word</strong> दबाकर उसी शब्द को टुकड़ों में पढ़ाएँ।</p>
+        </div>
+        <div class="guide-card">
+          <h3>4. बोलकर चलाएँ (Voice Control)</h3>
+          <p>ऊपर माइक <strong>🎙️</strong> दबाकर बोलें: <em>"अगला / Next"</em>, <em>"सही / Good"</em>, <em>"गलत / Miss"</em>, <em>"तोड़ो / Break"</em>, <em>"हिंट / Hint"</em>, <em>"फिर से / Reset"</em>।</p>
+        </div>
+      </div>
+
+      <div id="guide-content-en" class="guide-cards hidden">
+        <div class="guide-card">
+          <h3>1. Step-by-Step Mode</h3>
+          <p>Tap the screen or press <strong>Next</strong> (Space) to reveal one sound at a time from left to right. This stops first-letter guessing.</p>
+        </div>
+        <div class="guide-card">
+          <h3>2. Mark Each Word</h3>
+          <p>Tap <strong>Read Well</strong> (1) when decoded cleanly, or <strong>Guessed</strong> (2) if your child guessed. Missed words return 2–3 cards later.</p>
+        </div>
+        <div class="guide-card">
+          <h3>3. Story Time Mode</h3>
+          <p>Upcoming words stay hidden so your child cannot guess from the sentence. Tap <strong>Break Word</strong> (C) anytime to sound out a word in place.</p>
+        </div>
+        <div class="guide-card">
+          <h3>4. Hands-Free Voice Commands</h3>
+          <p>Tap the mic <strong>🎙️</strong> at the top and say: <em>"Next / Agla"</em>, <em>"Good / Sahi"</em>, <em>"Miss / Galat"</em>, <em>"Break / Todo"</em>, <em>"Hint"</em>, or <em>"Reset"</em>.</p>
+        </div>
+      </div>
+
+      <button type="button" id="guide-start-btn" class="btn-primary guide-done-btn">Got It, Let's Read</button>
+    </div>
+  </section>
+
+  <!-- Settings Drawer Backdrop -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+
+  <!-- Settings & Library Drawer -->
+  <aside id="settings-drawer" class="settings-drawer hidden" aria-label="Settings and word library" role="dialog" aria-modal="true">
+    <div class="drawer-header">
+      <h2 class="drawer-title">Settings &amp; Library</h2>
+      <button type="button" id="close-settings-btn" class="icon-btn" aria-label="Close settings">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div id="settings-audio-status" class="settings-audio-status hidden" aria-live="polite"></div>
+
+    <div class="drawer-body">
+      <!-- Session Options -->
+      <section class="settings-section">
+        <div class="section-title-row">
+          <h3 class="settings-heading">Practice Setup</h3>
+          <button type="button" class="mini-speak-btn" data-speak-topic="setup" title="Listen in Hindi or English">🔊</button>
+        </div>
+
+        <label class="toggle-row">
+          <span>Practice Missed Words Only (<span id="weak-count-label">0</span>)</span>
+          <input type="checkbox" id="toggle-weak-only">
+        </label>
+
+        <label class="toggle-row">
+          <span>Show Sound Gaps (Step-by-Step)</span>
+          <input type="checkbox" id="toggle-chunk-gaps" checked>
+        </label>
+
+        <div class="field-row">
+          <span class="field-label">Words Per Session</span>
+          <div class="segmented-group" id="session-length-group">
+            <button type="button" class="seg-btn" data-length="15">15</button>
+            <button type="button" class="seg-btn" data-length="25">25</button>
+            <button type="button" class="seg-btn" data-length="40">40</button>
+          </div>
+        </div>
+
+        <div class="field-block">
+          <div class="section-title-row">
+            <span class="field-label">Word Packs (<span id="total-library-count">0</span> words)</span>
+            <div class="inline-links">
+              <button type="button" id="select-all-groups-btn" class="link-btn">All</button>
+              <button type="button" id="select-core-groups-btn" class="link-btn">Starter 6</button>
+            </div>
+          </div>
+          <div id="group-toggles" class="group-toggles"></div>
+        </div>
+
+        <div class="drawer-inline-actions">
+          <button type="button" id="apply-restart-btn" class="btn-primary">Start With These</button>
+          <button type="button" id="clear-weak-btn" class="btn-secondary">Clear Missed List</button>
+        </div>
+      </section>
+
+      <!-- Easy Word Manager -->
+      <section class="settings-section">
+        <div class="section-title-row">
+          <h3 class="settings-heading">Add Your Own Words</h3>
+          <button type="button" class="mini-speak-btn" data-speak-topic="words" title="Listen in Hindi or English">🔊</button>
+        </div>
+        <p class="settings-hint">
+          Type normal words (like <code>ship, shop, chat</code>) or use hyphens (<code>wh-e-re</code>).
+          Tap <strong>Auto-Split</strong> or just hit <strong>Add Words</strong>.
+        </p>
+        <form id="custom-word-form" class="stack-form">
+          <input type="text" id="custom-word-input" placeholder="e.g. ship, shop, wh-e-re" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+          <div class="form-grid">
+            <select id="custom-word-group" aria-label="Word pack">
+              <option value="custom">My Custom Words</option>
+              <option value="wh-words">wh words</option>
+              <option value="th-words">th words</option>
+              <option value="f-words">f words</option>
+              <option value="short-vowels">Middle vowels</option>
+              <option value="endings">Word endings</option>
+              <option value="b-d-reversals">b / d mix-ups</option>
+              <option value="sh-ch-digraphs">sh / ch sounds</option>
+              <option value="blends-start">Start blends</option>
+              <option value="blends-end">End blends</option>
+              <option value="silent-e">Silent e</option>
+              <option value="sight-lookalikes">Look-alike words</option>
+              <option value="vowel-teams">Vowel pairs</option>
+            </select>
+            <button type="button" id="auto-split-word-btn" class="btn-secondary">Auto-Split</button>
+          </div>
+          <div id="custom-word-preview" class="parse-preview"></div>
+          <button type="submit" class="btn-secondary">Add Words</button>
+        </form>
+        <ul id="custom-words-list" class="saved-list"></ul>
+      </section>
+
+      <!-- Easy Story Editor -->
+      <section class="settings-section">
+        <div class="section-title-row">
+          <h3 class="settings-heading">Add Your Own Story</h3>
+          <button type="button" class="mini-speak-btn" data-speak-topic="stories" title="Listen in Hindi or English">🔊</button>
+        </div>
+        <p class="settings-hint">
+          Write simple sentences separated by a blank line for each page. Tap <strong>Auto-Mark Phonics</strong> so tricky words get sound-chunks automatically (or write <code>[b-i-g]</code>). Add <code>| 🐕</code> at the end for a page reward.
+        </p>
+        <form id="custom-story-form" class="stack-form">
+          <input type="text" id="custom-story-title" placeholder="Story title (e.g. Sam and the Ship)" autocomplete="off" required>
+          <textarea id="custom-story-body" rows="5" placeholder="The big dog ran to the ship. | 🐕&#10;&#10;He sat on a red mat. | 🐾" required></textarea>
+          <div class="drawer-inline-actions">
+            <button type="button" id="auto-mark-story-btn" class="btn-secondary">Auto-Mark Phonics</button>
+            <button type="submit" class="btn-secondary">Save Story</button>
+          </div>
+        </form>
+        <ul id="custom-stories-list" class="saved-list"></ul>
+      </section>
+
+      <!-- Library Backup & Expansion Pack -->
+      <section class="settings-section">
+        <div class="section-title-row">
+          <h3 class="settings-heading">Expand / Backup Library (JSON)</h3>
+          <button type="button" class="mini-speak-btn" data-speak-topic="backup" title="Listen in Hindi or English">🔊</button>
+        </div>
+        <p class="settings-hint">
+          Import a word/story pack file (<code>.json</code>) or export yours to move between phone and laptop.
+        </p>
+        <div class="drawer-inline-actions">
+          <button type="button" id="export-library-btn" class="btn-secondary">Download Backup</button>
+          <label class="btn-secondary file-label">
+            Import Pack (.json)
+            <input type="file" id="import-library-input" accept=".json,application/json" class="sr-only">
+          </label>
+        </div>
+        <div id="import-status" class="parse-preview"></div>
+      </section>
+    </div>
+  </aside>
+
+  <script src="app.js"></script>
+</body>
+</html>

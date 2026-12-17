@@ -40,8 +40,29 @@
 
     <!-- Main Center Reading Stage -->
     <main class="reading-stage" id="reading-stage">
+      <!-- Greeting / Welcome Page -->
+      <section id="greeting-view" class="greeting-view" aria-label="Welcome">
+        <div class="greeting-card">
+          <p class="greeting-kicker">Fixing Reading</p>
+          <h1 id="greeting-heading" class="greeting-heading">
+            <span id="greeting-hello">Hello,</span>
+            <span class="greeting-subline">Padhna Shuru kare?</span>
+          </h1>
+          <p class="greeting-desc">
+            Read sound by sound from left to right — no guessing.
+          </p>
+          <div class="greeting-name-row">
+            <label for="greeting-name-input" class="sr-only">Child's name</label>
+            <input type="text" id="greeting-name-input" class="greeting-name-input" placeholder="Child's name (e.g. Charvi)" maxlength="32" autocomplete="off">
+          </div>
+          <div class="greeting-actions">
+            <button type="button" id="greeting-start-btn" class="btn-primary greeting-start-btn">Padhna Shuru Kare →</button>
+          </div>
+        </div>
+      </section>
+
       <!-- Modes 1 & 2: Word View -->
-      <section id="word-view" class="word-view" aria-label="Word practice">
+      <section id="word-view" class="word-view hidden" aria-label="Word practice">
         <div id="word-tap-area" class="word-tap-area" role="button" tabindex="0" aria-label="Tap to reveal or advance">
           <div id="word-display" class="word-display" aria-live="polite"></div>
         </div>
@@ -232,6 +253,11 @@
           <button type="button" class="mini-speak-btn" data-speak-topic="setup" title="Listen in Hindi or English">🔊</button>
         </div>
 
+        <div class="field-block">
+          <label for="settings-name-input" class="field-label">Child's Name (Greeting)</label>
+          <input type="text" id="settings-name-input" placeholder="e.g. Charvi" maxlength="32" autocomplete="off">
+        </div>
+
         <label class="toggle-row">
           <span>Practice Missed Words Only (<span id="weak-count-label">0</span>)</span>
           <input type="checkbox" id="toggle-weak-only">
@@ -264,6 +290,7 @@
 
         <div class="drawer-inline-actions">
           <button type="button" id="apply-restart-btn" class="btn-primary">Start With These</button>
+          <button type="button" id="show-greeting-btn" class="btn-secondary">Welcome Page</button>
           <button type="button" id="clear-weak-btn" class="btn-secondary">Clear Missed List</button>
         </div>
       </section>

@@ -177,6 +177,79 @@ body {
   overflow-y: auto;
 }
 
+/* Greeting / Welcome Page */
+.greeting-view {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto 0;
+}
+
+.greeting-card {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+}
+
+.greeting-kicker {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.greeting-heading {
+  margin: 0;
+  font-family: var(--font-reading);
+  font-size: clamp(1.85rem, 6.5vw, 2.75rem);
+  line-height: 1.25;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.greeting-subline {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.greeting-desc {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.greeting-name-row {
+  margin-top: 4px;
+}
+
+.greeting-name-input {
+  text-align: center;
+  font-weight: 600;
+}
+
+.greeting-actions {
+  margin-top: 4px;
+}
+
+.greeting-start-btn {
+  width: 100%;
+  min-height: 50px;
+  font-size: 1rem;
+}
+
 /* Word View (Modes 1 & 2) */
 .word-view {
   width: 100%;

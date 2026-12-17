@@ -884,7 +884,8 @@
     weakWordsOnly: false,
     mode: 'slider',
     guideLang: 'hi',
-    seenGuideHint: false
+    seenGuideHint: false,
+    childName: ''
   };
 
   const AUDIO_SCRIPTS = {
@@ -960,6 +961,7 @@
   let isSpeaking = false;
   let speakWatchdog = null;
   let cachedVoices = [];
+  let showGreeting = true;
 
   // --- DOM References ---
   const el = {
@@ -983,6 +985,11 @@
     drawerBackdrop: document.getElementById('drawer-backdrop'),
     settingsDrawer: document.getElementById('settings-drawer'),
     settingsAudioStatus: document.getElementById('settings-audio-status'),
+
+    greetingView: document.getElementById('greeting-view'),
+    greetingHello: document.getElementById('greeting-hello'),
+    greetingNameInput: document.getElementById('greeting-name-input'),
+    greetingStartBtn: document.getElementById('greeting-start-btn'),
 
     wordView: document.getElementById('word-view'),
     wordTapArea: document.getElementById('word-tap-area'),
@@ -1023,6 +1030,7 @@
 
     weakCountLabel: document.getElementById('weak-count-label'),
     totalLibraryCount: document.getElementById('total-library-count'),
+    settingsNameInput: document.getElementById('settings-name-input'),
     toggleWeakOnly: document.getElementById('toggle-weak-only'),
     toggleChunkGaps: document.getElementById('toggle-chunk-gaps'),
     sessionLengthBtns: Array.from(document.querySelectorAll('.seg-btn')),
@@ -1030,6 +1038,7 @@
     selectAllGroupsBtn: document.getElementById('select-all-groups-btn'),
     selectCoreGroupsBtn: document.getElementById('select-core-groups-btn'),
     applyRestartBtn: document.getElementById('apply-restart-btn'),
+    showGreetingBtn: document.getElementById('show-greeting-btn'),
     clearWeakBtn: document.getElementById('clear-weak-btn'),
 
     customWordForm: document.getElementById('custom-word-form'),
@@ -1818,7 +1827,9 @@
   }
 
   function switchMode(nextMode) {
-    if (nextMode === settings.mode) return;
+    const wasGreeting = showGreeting;
+    showGreeting = false;
+    if (nextMode === settings.mode && !wasGreeting) return;
     settings.mode = nextMode;
     saveJSON(STORAGE_KEYS.SETTINGS, settings);
     if (nextMode !== 'story' && session.queue.length === 0) {
@@ -1923,11 +1934,37 @@
   }
 
   // --- Rendering ---
+  function renderGreeting() {
+    const name = (settings.childName || '').trim();
+    el.greetingHello.textContent = name ? `Hello ${name},` : 'Hello,';
+    if (el.greetingNameInput.value !== name) {
+      el.greetingNameInput.value = name;
+    }
+  }
+
+  function dismissGreeting() {
+    if (!showGreeting) return;
+    showGreeting = false;
+    render();
+  }
+
   function render() {
     el.modeBtns.forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.mode === settings.mode);
     });
 
+    if (showGreeting) {
+      el.greetingView.classList.remove('hidden');
+      el.wordView.classList.add('hidden');
+      el.storyView.classList.add('hidden');
+      el.reportView.classList.add('hidden');
+      el.controlBar.classList.add('hidden');
+      el.sessionProgress.textContent = 'Welcome';
+      renderGreeting();
+      return;
+    }
+
+    el.greetingView.classList.add('hidden');
     const isStory = settings.mode === 'story';
 
     if (isStory) {
@@ -2232,6 +2269,7 @@
     updateWeakCountUI();
     const allWords = getAllDrillWords();
     el.totalLibraryCount.textContent = String(allWords.length);
+    el.settingsNameInput.value = settings.childName || '';
     el.toggleWeakOnly.checked = Boolean(settings.weakWordsOnly);
     el.toggleChunkGaps.checked = Boolean(settings.showChunkGaps);
 
@@ -2329,6 +2367,34 @@
   }
 
   // --- Event Listeners ---
+  function updateChildName(rawName) {
+    settings.childName = rawName.trim();
+    saveJSON(STORAGE_KEYS.SETTINGS, settings);
+    renderGreeting();
+    if (el.settingsNameInput.value !== rawName) {
+      el.settingsNameInput.value = rawName;
+    }
+    if (el.greetingNameInput.value !== rawName) {
+      el.greetingNameInput.value = rawName;
+    }
+  }
+
+  el.greetingNameInput.addEventListener('input', () => {
+    updateChildName(el.greetingNameInput.value);
+  });
+
+  el.greetingNameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      dismissGreeting();
+    }
+  });
+
+  el.greetingStartBtn.addEventListener('click', () => {
+    dismissGreeting();
+    el.greetingStartBtn.blur();
+  });
+
   el.modeBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       switchMode(btn.dataset.mode);
@@ -2397,6 +2463,16 @@
   el.openSettingsBtn.addEventListener('click', openDrawer);
   el.closeSettingsBtn.addEventListener('click', closeDrawer);
   el.drawerBackdrop.addEventListener('click', closeDrawer);
+
+  el.settingsNameInput.addEventListener('input', () => {
+    updateChildName(el.settingsNameInput.value);
+  });
+
+  el.showGreetingBtn.addEventListener('click', () => {
+    closeDrawer();
+    showGreeting = true;
+    render();
+  });
 
   el.toggleWeakOnly.addEventListener('change', () => {
     settings.weakWordsOnly = el.toggleWeakOnly.checked;
@@ -2636,6 +2712,14 @@
         target.isContentEditable);
 
     if (isInput || isDrawerOpen() || isGuideOpen()) return;
+
+    if (showGreeting) {
+      if (e.code === 'Space' || e.key === 'Enter' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        dismissGreeting();
+      }
+      return;
+    }
 
     const key = e.key.toLowerCase();
 

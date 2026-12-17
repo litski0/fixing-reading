@@ -877,6 +877,8 @@
     'custom': 'My Custom Words'
   };
 
+  const DEFAULT_GREETING = 'Hello Charvi, Padhna Shuru kare';
+
   const DEFAULT_SETTINGS = {
     activeGroups: STARTER_GROUPS.slice(),
     sessionLength: 15,
@@ -885,7 +887,7 @@
     mode: 'slider',
     guideLang: 'hi',
     seenGuideHint: false,
-    childName: ''
+    greetingText: DEFAULT_GREETING
   };
 
   const AUDIO_SCRIPTS = {
@@ -925,7 +927,12 @@
   }
 
   // --- State ---
-  let settings = { ...DEFAULT_SETTINGS, ...loadJSON(STORAGE_KEYS.SETTINGS, {}) };
+  const storedSettings = loadJSON(STORAGE_KEYS.SETTINGS, null);
+  let settings = { ...DEFAULT_SETTINGS, ...(storedSettings || {}) };
+  if (!storedSettings || typeof storedSettings.greetingText !== 'string' || !storedSettings.greetingText.trim()) {
+    settings.greetingText = DEFAULT_GREETING;
+    saveJSON(STORAGE_KEYS.SETTINGS, settings);
+  }
   let customWords = loadJSON(STORAGE_KEYS.CUSTOM_WORDS, []);
   let customStories = loadJSON(STORAGE_KEYS.CUSTOM_STORIES, []);
   let weakStats = loadJSON(STORAGE_KEYS.WEAK_STATS, {});
@@ -987,8 +994,10 @@
     settingsAudioStatus: document.getElementById('settings-audio-status'),
 
     greetingView: document.getElementById('greeting-view'),
-    greetingHello: document.getElementById('greeting-hello'),
-    greetingNameInput: document.getElementById('greeting-name-input'),
+    greetingHeading: document.getElementById('greeting-heading'),
+    greetingEditRow: document.getElementById('greeting-edit-row'),
+    greetingEditInput: document.getElementById('greeting-edit-input'),
+    greetingEditToggleBtn: document.getElementById('greeting-edit-toggle-btn'),
     greetingStartBtn: document.getElementById('greeting-start-btn'),
 
     wordView: document.getElementById('word-view'),
@@ -1030,7 +1039,7 @@
 
     weakCountLabel: document.getElementById('weak-count-label'),
     totalLibraryCount: document.getElementById('total-library-count'),
-    settingsNameInput: document.getElementById('settings-name-input'),
+    settingsGreetingInput: document.getElementById('settings-greeting-input'),
     toggleWeakOnly: document.getElementById('toggle-weak-only'),
     toggleChunkGaps: document.getElementById('toggle-chunk-gaps'),
     sessionLengthBtns: Array.from(document.querySelectorAll('.seg-btn')),
@@ -1935,10 +1944,10 @@
 
   // --- Rendering ---
   function renderGreeting() {
-    const name = (settings.childName || '').trim();
-    el.greetingHello.textContent = name ? `Hello ${name},` : 'Hello,';
-    if (el.greetingNameInput.value !== name) {
-      el.greetingNameInput.value = name;
+    const text = (settings.greetingText || '').trim() || DEFAULT_GREETING;
+    el.greetingHeading.textContent = text;
+    if (el.greetingEditInput.value !== text) {
+      el.greetingEditInput.value = text;
     }
   }
 
@@ -2269,7 +2278,7 @@
     updateWeakCountUI();
     const allWords = getAllDrillWords();
     el.totalLibraryCount.textContent = String(allWords.length);
-    el.settingsNameInput.value = settings.childName || '';
+    el.settingsGreetingInput.value = settings.greetingText || DEFAULT_GREETING;
     el.toggleWeakOnly.checked = Boolean(settings.weakWordsOnly);
     el.toggleChunkGaps.checked = Boolean(settings.showChunkGaps);
 
@@ -2367,30 +2376,43 @@
   }
 
   // --- Event Listeners ---
-  function updateChildName(rawName) {
-    settings.childName = rawName.trim();
+  function updateGreetingText(rawText) {
+    const cleaned = rawText.trim();
+    settings.greetingText = cleaned || DEFAULT_GREETING;
     saveJSON(STORAGE_KEYS.SETTINGS, settings);
-    renderGreeting();
-    if (el.settingsNameInput.value !== rawName) {
-      el.settingsNameInput.value = rawName;
+    el.greetingHeading.textContent = settings.greetingText;
+    if (el.settingsGreetingInput.value !== rawText) {
+      el.settingsGreetingInput.value = rawText;
     }
-    if (el.greetingNameInput.value !== rawName) {
-      el.greetingNameInput.value = rawName;
+    if (el.greetingEditInput.value !== rawText) {
+      el.greetingEditInput.value = rawText;
     }
   }
 
-  el.greetingNameInput.addEventListener('input', () => {
-    updateChildName(el.greetingNameInput.value);
+  el.greetingEditToggleBtn.addEventListener('click', () => {
+    const isHidden = el.greetingEditRow.classList.contains('hidden');
+    el.greetingEditRow.classList.toggle('hidden', !isHidden);
+    el.greetingEditToggleBtn.textContent = isHidden ? 'Done editing' : 'Edit greeting';
+    if (isHidden) {
+      el.greetingEditInput.value = settings.greetingText || DEFAULT_GREETING;
+    }
   });
 
-  el.greetingNameInput.addEventListener('keydown', (e) => {
+  el.greetingEditInput.addEventListener('input', () => {
+    updateGreetingText(el.greetingEditInput.value);
+  });
+
+  el.greetingEditInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      dismissGreeting();
+      el.greetingEditRow.classList.add('hidden');
+      el.greetingEditToggleBtn.textContent = 'Edit greeting';
     }
   });
 
   el.greetingStartBtn.addEventListener('click', () => {
+    el.greetingEditRow.classList.add('hidden');
+    el.greetingEditToggleBtn.textContent = 'Edit greeting';
     dismissGreeting();
     el.greetingStartBtn.blur();
   });
@@ -2464,8 +2486,8 @@
   el.closeSettingsBtn.addEventListener('click', closeDrawer);
   el.drawerBackdrop.addEventListener('click', closeDrawer);
 
-  el.settingsNameInput.addEventListener('input', () => {
-    updateChildName(el.settingsNameInput.value);
+  el.settingsGreetingInput.addEventListener('input', () => {
+    updateGreetingText(el.settingsGreetingInput.value);
   });
 
   el.showGreetingBtn.addEventListener('click', () => {

@@ -44,19 +44,17 @@
       <section id="greeting-view" class="greeting-view" aria-label="Welcome">
         <div class="greeting-card">
           <p class="greeting-kicker">Fixing Reading</p>
-          <h1 id="greeting-heading" class="greeting-heading">
-            <span id="greeting-hello">Hello,</span>
-            <span class="greeting-subline">Padhna Shuru kare?</span>
-          </h1>
+          <h1 id="greeting-heading" class="greeting-heading">Hello Charvi, Padhna Shuru kare</h1>
           <p class="greeting-desc">
             Read sound by sound from left to right — no guessing.
           </p>
-          <div class="greeting-name-row">
-            <label for="greeting-name-input" class="sr-only">Child's name</label>
-            <input type="text" id="greeting-name-input" class="greeting-name-input" placeholder="Child's name (e.g. Charvi)" maxlength="32" autocomplete="off">
+          <div id="greeting-edit-row" class="greeting-name-row hidden">
+            <label for="greeting-edit-input" class="sr-only">Greeting message</label>
+            <input type="text" id="greeting-edit-input" class="greeting-name-input" placeholder="Hello Charvi, Padhna Shuru kare" maxlength="80" autocomplete="off">
           </div>
           <div class="greeting-actions">
             <button type="button" id="greeting-start-btn" class="btn-primary greeting-start-btn">Padhna Shuru Kare →</button>
+            <button type="button" id="greeting-edit-toggle-btn" class="link-btn">Edit greeting</button>
           </div>
         </div>
       </section>
@@ -254,8 +252,8 @@
         </div>
 
         <div class="field-block">
-          <label for="settings-name-input" class="field-label">Child's Name (Greeting)</label>
-          <input type="text" id="settings-name-input" placeholder="e.g. Charvi" maxlength="32" autocomplete="off">
+          <label for="settings-greeting-input" class="field-label">Greeting Message</label>
+          <input type="text" id="settings-greeting-input" placeholder="Hello Charvi, Padhna Shuru kare" maxlength="80" autocomplete="off">
         </div>
 
         <label class="toggle-row">
